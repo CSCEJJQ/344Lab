@@ -2,7 +2,7 @@
 import numpy as np
 
 
-def split_ratings(ratings, test_frac=0.2, seed=0):
+def split_ratings(ratings, test_frac=0.10, seed=0):
     """Randomly split a ratings DataFrame into (train, test).
 
     A fraction `test_frac` of the rows goes to the second DataFrame.
