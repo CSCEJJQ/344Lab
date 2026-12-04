@@ -11,18 +11,19 @@ def bias_baseline(R):
     known = ~np.isnan(R)
     mu = np.nanmean(R)
 
-    # Movie effect: average deviation from mu for each movie.
-    n_item = known.sum(axis=0)
-    b_item = np.zeros(R.shape[1])
-    has_item = n_item > 0
-    b_item[has_item] = (np.nansum(R - mu, axis=0)[has_item] / n_item[has_item])
-
-    # User effect: average leftover deviation after removing mu and movie effect.
-    resid = R - mu - b_item[None, :]
+    # User effect: average deviation from mu for each user.
     n_user = known.sum(axis=1)
     b_user = np.zeros(R.shape[0])
     has_user = n_user > 0
-    b_user[has_user] = np.nansum(resid, axis=1)[has_user] / n_user[has_user]
+    b_user[has_user] = np.nansum(R - mu, axis=1)[has_user] / n_user[has_user]
+
+    # Movie effect: average leftover deviation after removing mu and user effect.
+    resid = R - mu - b_user[:, None]
+    n_item = known.sum(axis=0)
+    b_item = np.zeros(R.shape[1])
+    has_item = n_item > 0
+    b_item[has_item] = np.nansum(resid, axis=0)[has_item] / n_item[has_item]
+
     return mu, b_user, b_item
 
 
